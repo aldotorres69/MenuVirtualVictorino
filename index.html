@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Victorino & Frutonga</title>
+    <link rel="icon" href="img/logo.png" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #d32f2f;
+            --secondary: #c2185b;
+            --dark: #2c3e50;
+            --light: #f4f6f8;
+            --white: #ffffff;
+            --whatsapp: #25D366;
+            --yape: #742284;
+            --plin: #00d3eb;
+            --wood: #3E2723; 
+        }
+        
+        body { 
+            font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; padding-bottom: 90px;
+            
+            /* --- FONDO DE LA CARTA VIRTUAL (MENÚ) --- */
+            /* Cambia 'img/fondo-carta.jpg' por la textura o imagen bonita para el menú */
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('img/fondo-carta.png');
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+            
+            scroll-behavior: smooth;
+        }
+        
+        /* --- PANTALLA DE BIENVENIDA (FONDO DEL LOCAL) --- */
+        #introScreen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            
+            /* Cambia 'img/fondo-local.png' por la foto de TU LOCAL */
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('img/fondo-local.png');
+            background-size: cover; background-position: center;
+            
+            z-index: 3000; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            color: white; text-align: center; padding: 20px; box-sizing: border-box;
+        }
+
+        .intro-card {
+            background: rgba(255,255,255,0.1); padding: 30px; border-radius: 20px;
+            backdrop-filter: blur(10px); width: 100%; max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2);
+        }
+        .intro-logo { max-width: 200px; height: auto; margin-bottom: 20px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3)); }
+
+        .mode-btn {
+            display: block; width: 100%; padding: 18px; margin: 15px 0;
+            border: none; border-radius: 12px; font-size: 1.1rem; font-weight: bold;
+            cursor: pointer; transition: transform 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn-view { background: white; color: var(--dark); }
+        .btn-order { background: var(--whatsapp); color: white; box-shadow: 0 4px 15px rgba(37,211,102,0.4); }
+        .mode-btn:active { transform: scale(0.95); }
+
+        .social-row { margin-top: 25px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.2); display: flex; justify-content: center; gap: 20px; }
+        .social-link { color: white; font-size: 1.6rem; transition: 0.3s; opacity: 0.9; }
+        .social-link:hover { opacity: 1; transform: scale(1.2); color: #FFC107; }
+        .location-text { font-size: 0.9rem; margin-top: 15px; color: #ffccbc; }
+
+        /* ESTILOS DEL MODAL DE PUBLICIDAD (ADS) */
+        .promo-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 2500; 
+            display: none; justify-content: center; align-items: center;
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .promo-overlay.show { opacity: 1; }
+        
+        .promo-content { width: 90%; max-width: 350px; position: relative; }
+        .promo-close {
+            position: absolute; top: -45px; right: 0;
+            background: none; border: none; color: white; font-size: 2.5rem; cursor: pointer; z-index: 2600;
+        }
+        
+        .promo-carousel {
+            display: flex; gap: 15px; overflow-x: auto; 
+            scroll-snap-type: x mandatory; padding-bottom: 20px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .promo-carousel::-webkit-scrollbar { display: none; }
+        
+        .promo-item {
+            flex: 0 0 100%; scroll-snap-align: center;
+            border-radius: 15px; overflow: hidden; position: relative; cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5); background: #000;
+        }
+        .promo-no-click { cursor: default; }
+
+        .promo-img { width: 100%; height: auto; display: block; min-height: 300px; object-fit: contain; }
+        
+        .promo-cta {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            background: linear-gradient(transparent, rgba(0,0,0,0.9));
+            color: white; padding: 20px 10px 10px 10px; text-align: center;
+            font-weight: bold; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem;
+        }
+        .swipe-hint { text-align: center; color: white; font-size: 0.8rem; margin-top: 5px; opacity: 0.8; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-5px);} 60% {transform: translateY(-3px);} }
+
+        /* HEADER & RESTO */
+        header { 
+            background-color: var(--wood); color: white; padding: 10px 15px 15px 15px; 
+            text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            position: sticky; top: 0; z-index: 50; border-bottom: 3px solid #FFC107; 
+        }
+        .header-logo { max-height: 55px; width: auto; margin-bottom: 5px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)); }
+        h1 { display: none; }
+
+        .hours-badge {
+            display: inline-block; background: rgba(0,0,0,0.3); border: 1px solid #FFC107; color: #FFC107;
+            padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold;
+            margin: 5px auto 0 auto; display: flex; align-items: center; gap: 6px; width: fit-content;
+        }
+        .open-dot { height: 8px; width: 8px; background-color: #00e676; border-radius: 50%; box-shadow: 0 0 5px #00e676; }
+        .closed-dot { height: 8px; width: 8px; background-color: #ff4444; border-radius: 50%; box-shadow: 0 0 5px #ff4444; }
+        .badge-closed { border-color: #ff4444 !important; color: #ff4444 !important; background: rgba(50,0,0,0.5) !important; }
+
+        .mode-indicator { font-size: 0.8rem; color: #ddd; margin-top: 8px; display: block; }
+        .change-mode-btn { font-size: 0.75rem; text-decoration: underline; color: #ffccbc; cursor: pointer; background: none; border: none; }
+
+        .nav-cats { display: flex; gap: 10px; padding: 15px; overflow-x: auto; white-space: nowrap; }
+        .btn-cat { 
+            padding: 8px 16px; border: none; border-radius: 20px; background: white; color: #666; 
+            font-weight: 600; flex-shrink: 0; transition: 0.3s; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .btn-cat.active { background: var(--dark); color: white; }
+
+        .menu-container { padding: 0 15px; max-width: 800px; margin: 0 auto; }
+        .product-card { 
+            background: var(--white); border-radius: 12px; padding: 15px; margin-bottom: 15px; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15); border: none; transition: background 0.5s;
+        }
+        .highlight-product { animation: flashHighlight 2s ease-out; border: 3px solid var(--primary); transform: scale(1.02); }
+        @keyframes flashHighlight { 0% { background: #fff3e0; } 50% { background: #ffebee; } 100% { background: white; } }
+
+        .prod-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 5px; }
+        .prod-title { font-weight: 700; font-size: 1.05rem; color: var(--dark); }
+        .prod-desc { font-size: 0.85rem; color: #777; margin: 0 0 10px 0; line-height: 1.4; }
+        
+        .variant-selector { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .variant-btn { 
+            padding: 5px 10px; border: 1px solid #eee; border-radius: 6px; background: #fafafa; 
+            font-size: 0.85rem; transition: 0.2s; cursor: pointer;
+        }
+        .view-mode .variant-btn { cursor: default; background: white; border-color: transparent; padding: 0; margin-right: 10px; font-weight: bold; color: var(--dark); border: none; }
+        .order-mode .variant-btn.selected { border-color: var(--primary); background: #fff5f5; color: var(--primary); font-weight: bold; }
+        
+        .add-btn { background: var(--primary); color: white; border: none; padding: 10px; border-radius: 8px; width: 100%; font-weight: bold; cursor: pointer; font-size: 0.95rem; margin-top: 5px; }
+        
+        .cart-float { 
+            position: fixed; bottom: 20px; right: 50%; transform: translateX(50%); width: 90%; max-width: 400px;
+            background: var(--dark); color: white; padding: 12px 20px; border-radius: 50px; 
+            display: flex; justify-content: space-between; align-items: center; box-shadow: 0 5px 20px rgba(44, 62, 80, 0.4); 
+            cursor: pointer; z-index: 100; transition: bottom 0.3s;
+        }
+        .hidden { display: none !important; }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 200;
+            display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.3s;
+        }
+        .modal-overlay.open { opacity: 1; pointer-events: all; }
+        .modal-content {
+            background: white; width: 90%; max-width: 500px; border-radius: 20px; padding: 25px; 
+            max-height: 90vh; overflow-y: auto; transform: translateY(20px); transition: 0.3s;
+        }
+        .modal-overlay.open .modal-content { transform: translateY(0); }
+
+        .form-group { margin-bottom: 15px; }
+        .form-input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        .toggle-group { display: flex; gap: 5px; }
+        .toggle-btn { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; text-align: center; font-size: 0.9rem; }
+        .toggle-btn.active { background: var(--dark); color: white; }
+        .pay-yape.active { background: var(--yape); color: white; border-color: var(--yape); }
+        .pay-plin.active { background: var(--plin); color: white; border-color: var(--plin); }
+        .alert-box { background: #fff3cd; color: #856404; padding: 10px; border-radius: 8px; font-size: 0.85rem; margin-top: 10px; border-left: 4px solid #ffeeba; display: none; }
+        .whatsapp-btn { background: var(--whatsapp); color: white; border: none; width: 100%; padding: 15px; border-radius: 12px; font-weight: bold; margin-top: 15px; font-size: 1rem; }
+        .cart-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+        .cart-delete { color: #ff4444; background: none; border: none; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+<div id="introScreen">
+    <div class="intro-card">
+        <img src="img/logo.png" alt="Victorino Logo" class="intro-logo" onerror="this.src='https://via.placeholder.com/200x80/ffffff/000000?text=LOGO+AQUI'">
+        <p style="margin-bottom: 25px; font-size: 1.1rem; opacity: 0.9;">¡Bienvenidos!</p>
+        <button class="mode-btn btn-view" onclick="setAppMode('view')"><i class="fas fa-utensils"></i> Estoy en Mesa (Ver Carta)</button>
+        <button class="mode-btn btn-order" onclick="setAppMode('order')"><i class="fas fa-motorcycle"></i> Delivery / Para Llevar</button>
+        <div class="social-row">
+            <a href="https://www.facebook.com/share/1C37UFx1dM/?mibextid=wwXIfr" class="social-link" target="_blank"><i class="fab fa-facebook"></i></a>
+            <a href="https://www.instagram.com/frutonga.pe?igsh=enRncTdiY3JpbW95" class="social-link" target="_blank"><i class="fab fa-instagram"></i></a>
+            <a href="https://www.tiktok.com/@frutonga.pe?_r=1&_t=ZM-938FXqjiytQ" class="social-link" target="_blank"><i class="fab fa-tiktok"></i></a>
+            <a href="https://maps.app.goo.gl/jMuuZcED4Zgy8Yn27" class="social-link" target="_blank"><i class="fas fa-map-marker-alt"></i></a>
+        </div>
+        <div class="location-text">
+            <a href="https://maps.app.goo.gl/jMuuZcED4Zgy8Yn27" style="color: inherit; text-decoration: none;" target="_blank"><i class="fas fa-map-pin"></i> Ubícanos en Maps</a>
+        </div>
+    </div>
+</div>
+
+<div id="promoModal" class="promo-overlay">
+    <div class="promo-content">
+        <button class="promo-close" onclick="closePromo()">×</button>
+        
+        <div class="promo-carousel">
+            <div class="promo-item promo-no-click">
+                <img src="img/flyer1.jpeg" class="promo-img" onerror="this.src='https://via.placeholder.com/400x500/d32f2f/ffffff?text=CHICHA+MORADA'">
+                <div class="promo-cta">Nuestra Bebida Clásica</div>
+            </div>
+
+            <div class="promo-item promo-no-click">
+                <img src="img/flyer2.jpeg" class="promo-img" onerror="this.src='https://via.placeholder.com/400x500/c2185b/ffffff?text=ALITAS+PRONTO'">
+                <div class="promo-cta">¡Pidelo vía WhatsApp!</div>
+            </div>
+
+            <div class="promo-item" onclick="goToProduct(999)"> <img src="img/flyer3.jpeg" class="promo-img" onerror="this.src='https://via.placeholder.com/400x500/7b1fa2/ffffff?text=FRAPPES+PROMO'">
+                <div class="promo-cta">¡Ver Promo 2 Frappes! <i class="fas fa-hand-pointer"></i></div>
+            </div>
+
+            <div class="promo-item" onclick="goToProduct(40)"> <img src="img/flyer4.png" class="promo-img" onerror="this.src='https://via.placeholder.com/400x500/ff9800/ffffff?text=CREMOLADAS'">
+                <div class="promo-cta">Ver Cremoladas <i class="fas fa-hand-pointer"></i></div>
+            </div>
+        </div>
+        
+        <div class="swipe-hint"><i class="fas fa-arrows-alt-h"></i> Desliza para ver más</div>
+    </div>
+</div>
+
+<header>
+    <img src="img/logo.png" alt="Victorino Logo" class="header-logo" onerror="this.src='https://via.placeholder.com/150x50/d32f2f/ffffff?text=LOGO'">
+    <div id="statusBadge" class="hours-badge">
+        <span class="open-dot"></span> <i class="far fa-clock"></i> 4:00 PM - 12:00 AM
+    </div>
+    <span id="modeIndicator" class="mode-indicator">Modo: Visualización</span>
+    <button class="change-mode-btn" onclick="location.reload()">Cambiar modo</button>
+</header>
+
+<div class="nav-cats" id="categoryNav"></div>
+<div class="menu-container" id="menuContainer"></div>
+
+<div id="floatBtn" class="cart-float hidden" onclick="openCart()">
+    <span><i class="fas fa-shopping-bag"></i> Ver Pedido (<span id="cartCount">0</span>)</span>
+    <span style="font-weight: bold" id="floatTotal">S/0.00</span>
+</div>
+
+<div class="modal-overlay" id="cartModal">
+    <div class="modal-content">
+        <h2 style="margin-top:0"><i class="fas fa-receipt"></i> Tu Pedido</h2>
+        <div id="cartList" style="margin-bottom: 20px;"></div>
+        <div style="display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 20px;">
+            <span>Subtotal:</span> <span id="modalTotal">S/0.00</span>
+        </div>
+        <hr style="border-top: 1px dashed #ccc;">
+        <div class="form-group"><label><i class="fas fa-user"></i> Tu Nombre:</label><input type="text" id="clientName" class="form-input" placeholder="Ej: Aldo Torres"></div>
+        <div class="form-group">
+            <label><i class="fas fa-truck"></i> Tipo de Entrega:</label>
+            <div class="toggle-group">
+                <div class="toggle-btn active" onclick="setDelivery('pickup', this)">Recojo Local</div>
+                <div class="toggle-btn" onclick="setDelivery('delivery', this)">Delivery</div>
+            </div>
+            <div id="deliveryMsg" class="alert-box"><i class="fas fa-info-circle"></i> <b>Nota:</b> El costo de envío es <b>ADICIONAL</b> y se cotizará por WhatsApp según tu ubicación.</div>
+        </div>
+        <div class="form-group">
+            <label><i class="fas fa-wallet"></i> Pago Digital:</label>
+            <div class="toggle-group">
+                <div class="toggle-btn pay-yape active" onclick="setPayment('Yape', this)">Yape</div>
+                <div class="toggle-btn pay-plin" onclick="setPayment('Plin', this)">Plin</div>
+            </div>
+        </div>
+        <button class="whatsapp-btn" onclick="sendOrder()"><i class="fab fa-whatsapp"></i> Confirmar Pedido</button>
+        <button style="width:100%; border:none; background:none; padding:10px; margin-top:10px; color:#777" onclick="closeCart()">Volver</button>
+    </div>
+</div>
+
+<script>
+    // --- DATA ---
+    const menuData = [
+        {
+            category: "Pizzas",
+            items: [
+                { id: 1, name: "Americana", desc: "Jamón y Queso", prices: { "Personal": 15, "Familiar": 27, "XL": 42 } },
+                { id: 2, name: "Pepperoni", desc: "Queso y Full Pepperoni", prices: { "Personal": 15, "Familiar": 27, "XL": 42 } },
+                { id: 3, name: "Vegetariana", desc: "Aceituna, queso, cebolla, tomate...", prices: { "Personal": 15, "Familiar": 27, "XL": 42 } },
+                { id: 4, name: "Hawaiana", desc: "Jamón, queso y piña", prices: { "Personal": 15, "Familiar": 27, "XL": 42 } },
+                { id: 5, name: "Hawaiana Tropical", desc: "Jamón, queso, durazno y piña", prices: { "Personal": 16, "Familiar": 29, "XL": 45 } },
+                { id: 6, name: "Suprema", desc: "Queso, pepperoni, chorizo, cabanozzi...", prices: { "Personal": 18, "Familiar": 32, "XL": 47 } },
+                { id: 7, name: "Victorino", desc: "Queso, chorizo, cabanozzi, champiñones...", prices: { "Personal": 18, "Familiar": 30, "XL": 47 } },
+                { id: 8, name: "Maiz", desc: "Jamón, tocineta, queso y maíz", prices: { "Personal": 18, "Familiar": 32, "XL": 47 } },
+                { id: 9, name: "Carnivora", desc: "Jamón, carne, carne molida, cebolla...", prices: { "Personal": 20, "Familiar": 35, "XL": 50 } },
+                { id: 10, name: "Hawaia Chicken + BBQ", desc: "Jamón, queso, pollo y trozos de pollo", prices: { "Personal": 20, "Familiar": 35, "XL": 50 } },
+                { id: 11, name: "La Brava", desc: "Jamón, tocino, chorizo y trozos de pollo", prices: { "Personal": 20, "Familiar": 35, "XL": 50 } }
+            ]
+        },
+        {
+            category: "Frappes",
+            items: [
+                // AQUÍ ESTÁ LA NUEVA PROMO SOLICITADA
+                { 
+                    id: 999, 
+                    name: "🔥 PROMO: 2 Frappes", 
+                    desc: "Sabor a elección. Delivery GRATIS. Válido solo hasta las 7:00 PM.", 
+                    prices: { "Promo": 21.90 } 
+                },
+                { id: 20, name: "Fresa", desc: "Frappe de fruta natural", prices: { "Vaso": 13 } },
+                { id: 21, name: "Maracuyá", desc: "Frappe de fruta natural", prices: { "Vaso": 13 } },
+                { id: 22, name: "Mango", desc: "Frappe de fruta natural", prices: { "Vaso": 13 } },
+                { id: 23, name: "Maracumango", desc: "Mix Maracuyá y Mango", prices: { "Vaso": 15 } },
+                { id: 24, name: "Mocca", desc: "Chocolate con café", prices: { "Vaso": 15 } },
+                { id: 25, name: "Chocolate", desc: "Chocolate puro", prices: { "Vaso": 15 } },
+                { id: 26, name: "Cappuccino", desc: "Café pasado helado", prices: { "Vaso": 15 } }
+            ]
+        },
+        {
+            category: "Cremoladas",
+            items: [
+                { id: 40, name: "Fresa", desc: "Fruta natural", prices: { "Chico": 5, "Mediano": 7, "Grande": 10 } },
+                { id: 41, name: "Maracuyá", desc: "Fruta natural", prices: { "Chico": 5, "Mediano": 7, "Grande": 10 } },
+                { id: 42, name: "Mango", desc: "Fruta natural", prices: { "Chico": 5, "Mediano": 7, "Grande": 10 } },
+                { id: 43, name: "Lúcuma", desc: "Fruta natural", prices: { "Chico": 5, "Mediano": 7, "Grande": 10 } },
+                { id: 44, name: "Guanábana", desc: "Fruta natural", prices: { "Chico": 5, "Mediano": 7, "Grande": 10 } },
+                { id: 45, name: "Oreo", desc: "Con galleta", prices: { "Chico": 5, "Mediano": 7, "Grande": 10 } },
+                { id: 46, name: "Tamarindo", desc: "Fruta natural", prices: { "Chico": 5, "Mediano": 7, "Grande": 10 } },
+                { id: 47, name: "Cappuccino", desc: "Sabor café", prices: { "Chico": 5, "Mediano": 7, "Grande": 10 } }
+            ]
+        },
+        {
+            category: "Bebidas y Entradas",
+            items: [
+                { id: 30, name: "Pan al Ajo", desc: "Acompañamiento clásico", prices: { "Normal": 5, "Especial": 8 } },
+                { id: 31, name: "Limonada", desc: "Refresco natural", prices: { "1 Litro": 12, "Frozen": 15 } },
+                { id: 32, name: "Maracuyá", desc: "Refresco natural", prices: { "1 Litro": 12, "Frozen": 15 } },
+                { id: 33, name: "Maracumango", desc: "Refresco natural", prices: { "1 Litro": 12, "Frozen": 15 } },
+                { id: 34, name: "Fresa Limón", desc: "Refresco natural", prices: { "1 Litro": 12, "Frozen": 15 } },
+                { id: 35, name: "Chicha Morada", desc: "Maíz morado natural", prices: { "1 Litro": 15, "Frozen": 15 } },
+                { id: 36, name: "Coca Cola", desc: "Bebida gasificada", prices: { "500ml": 4, "1.5 Litros": 11 } },
+                { id: 37, name: "Inca Kola", desc: "Bebida gasificada", prices: { "500ml": 4, "1.5 Litros": 11 } },
+                { id: 38, name: "Sprite", desc: "Bebida gasificada", prices: { "500ml": 4, "1.5 Litros": 11 } },
+                { id: 39, name: "Agua San Mateo", desc: "Agua mineral", prices: { "500ml": 4 } }
+            ]
+        }
+    ];
+
+    const PHONE_NUMBER = "51910497205"; 
+    let appMode = 'view'; 
+    let cart = [];
+    let deliveryType = 'pickup'; 
+    let paymentMethod = 'Yape';
+
+    function setAppMode(mode) {
+        appMode = mode;
+        document.getElementById('introScreen').style.display = 'none';
+        
+        // ACTIVAR MODAL DE PUBLICIDAD AL ENTRAR
+        setTimeout(() => {
+            const promoModal = document.getElementById('promoModal');
+            promoModal.style.display = 'flex';
+            setTimeout(() => promoModal.classList.add('show'), 10);
+        }, 500);
+
+        const body = document.body;
+        const indicator = document.getElementById('modeIndicator');
+        
+        if (mode === 'view') {
+            body.classList.add('view-mode'); body.classList.remove('order-mode');
+            indicator.innerText = "Modo: Visualización (Solicita tu pedido al mozo)"; indicator.style.color = "#ddd";
+        } else {
+            body.classList.add('order-mode'); body.classList.remove('view-mode');
+            indicator.innerText = "Modo: Pedido Online"; indicator.style.color = "var(--whatsapp)";
+        }
+        renderNav();
+        renderMenu("Pizzas");
+    }
+
+    // --- FUNCIONES PUBLICIDAD ---
+    function closePromo() {
+        const promoModal = document.getElementById('promoModal');
+        promoModal.classList.remove('show');
+        setTimeout(() => promoModal.style.display = 'none', 300);
+    }
+
+    function goToProduct(productId) {
+        closePromo();
+        let foundCategory = null;
+        for (const cat of menuData) {
+            if (cat.items.find(i => i.id === productId)) {
+                foundCategory = cat.category;
+                break;
+            }
+        }
+        
+        if (foundCategory) {
+            document.querySelectorAll('.btn-cat').forEach(b => {
+                b.classList.remove('active');
+                if (b.innerText === foundCategory) b.classList.add('active');
+            });
+            renderMenu(foundCategory);
+            
+            setTimeout(() => {
+                const productElement = document.getElementById(`variants-${productId}`).parentElement; 
+                if (productElement) {
+                    productElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    productElement.classList.add('highlight-product');
+                    setTimeout(() => productElement.classList.remove('highlight-product'), 2000);
+                }
+            }, 100);
+        }
+    }
+
+    // --- RENDERIZADO ---
+    const container = document.getElementById('menuContainer');
+    const nav = document.getElementById('categoryNav');
+
+    function renderNav() {
+        nav.innerHTML = '';
+        menuData.forEach((cat, index) => {
+            const btn = document.createElement('button');
+            btn.className = `btn-cat ${index === 0 ? 'active' : ''}`;
+            btn.innerText = cat.category;
+            btn.onclick = () => {
+                document.querySelectorAll('.btn-cat').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderMenu(cat.category);
+            };
+            nav.appendChild(btn);
+        });
+    }
+
+    function renderMenu(categoryName) {
+        container.innerHTML = '';
+        const category = menuData.find(c => c.category === categoryName);
+        if (!category) return; 
+
+        category.items.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            
+            let variantsHTML = '';
+            Object.entries(item.prices).forEach(([size, price], idx) => {
+                const clickAction = appMode === 'order' ? `onclick="selectVariant(this)"` : '';
+                const selectedClass = (appMode === 'order' && idx === 0) ? 'selected' : '';
+                variantsHTML += `<div class="variant-btn ${selectedClass}" ${clickAction} data-size="${size}" data-price="${price}">${size}: S/${price.toFixed(2)}</div>`;
+            });
+
+            let addButtonHTML = '';
+            if (appMode === 'order') {
+                addButtonHTML = `<button class="add-btn" onclick="addToCart('${item.name}', ${item.id})"><i class="fas fa-plus"></i> Agregar al Carrito</button>`;
+            }
+
+            card.innerHTML = `<div class="prod-header"><span class="prod-title">${item.name}</span></div><p class="prod-desc">${item.desc}</p><div class="variant-selector" id="variants-${item.id}">${variantsHTML}</div>${addButtonHTML}`;
+            container.appendChild(card);
+        });
+    }
+
+    // --- INTERACCIONES ---
+    window.selectVariant = function(btn) {
+        if(appMode !== 'order') return;
+        const parent = btn.parentElement;
+        parent.querySelectorAll('.variant-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+    }
+
+    window.addToCart = function(name, id) {
+        const parent = document.getElementById(`variants-${id}`);
+        const selectedBtn = parent.querySelector('.variant-btn.selected');
+        if (!selectedBtn) return; 
+        const size = selectedBtn.dataset.size;
+        const price = parseFloat(selectedBtn.dataset.price);
+        const cartItemId = Date.now(); 
+        cart.push({ cartItemId, name, size, price });
+        updateCartUI();
+        const btn = parent.nextElementSibling;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check"></i> ¡Agregado!';
+        btn.style.background = "#00e676";
+        setTimeout(() => { btn.innerHTML = originalText; btn.style.background = "var(--primary)"; }, 800);
+    }
+
+    function removeFromCart(cartItemId) {
+        cart = cart.filter(item => item.cartItemId !== cartItemId);
+        updateCartUI();
+        renderCartList();
+        if(cart.length === 0) closeCart();
+    }
+
+    function updateCartUI() {
+        const floatBtn = document.getElementById('floatBtn');
+        const total = cart.reduce((sum, item) => sum + item.price, 0);
+        document.getElementById('cartCount').innerText = cart.length;
+        document.getElementById('floatTotal').innerText = `S/${total.toFixed(2)}`;
+        document.getElementById('modalTotal').innerText = `S/${total.toFixed(2)}`;
+        if (cart.length > 0) floatBtn.classList.remove('hidden');
+        else floatBtn.classList.add('hidden');
+    }
+
+    window.openCart = function() { renderCartList(); document.getElementById('cartModal').classList.add('open'); }
+    window.closeCart = function() { document.getElementById('cartModal').classList.remove('open'); }
+
+    function renderCartList() {
+        const list = document.getElementById('cartList');
+        list.innerHTML = '';
+        cart.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'cart-item';
+            div.innerHTML = `<div><b>${item.name}</b> (${item.size}) <br> S/${item.price.toFixed(2)}</div><button class="cart-delete" onclick="removeFromCart(${item.cartItemId})"><i class="fas fa-trash"></i></button>`;
+            list.appendChild(div);
+        });
+    }
+
+    window.setDelivery = function(type, btn) {
+        deliveryType = type; updateActiveBtn(btn);
+        document.getElementById('deliveryMsg').style.display = (type === 'delivery') ? 'block' : 'none';
+    }
+    window.setPayment = function(method, btn) { paymentMethod = method; updateActiveBtn(btn); }
+    function updateActiveBtn(btn) { Array.from(btn.parentElement.children).forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+
+    window.sendOrder = function() {
+        const name = document.getElementById('clientName').value.trim();
+        if (name === "") { alert("Por favor, ingresa tu nombre."); return; }
+        const total = cart.reduce((sum, item) => sum + item.price, 0);
+        let message = `*PEDIDO WEB - ${name.toUpperCase()}*\n\n`;
+        cart.forEach(item => { message += `▪️ ${item.name} (${item.size}) - S/${item.price.toFixed(2)}\n`; });
+        message += `\n*SUBTOTAL PRODUCTOS: S/${total.toFixed(2)}*`;
+        message += `\n\n*DATOS DE ENTREGA:*`;
+        message += `\n👤 Cliente: ${name}`;
+        message += `\n🛵 Método: ${deliveryType === 'delivery' ? 'DELIVERY' : 'RECOJO EN TIENDA'}`;
+        message += `\n💳 Pago con: ${paymentMethod}`;
+        if (deliveryType === 'delivery') { message += `\n\n📍 *IMPORTANTE:* Estoy enviando mi ubicación a continuación. Por favor, indíquenme el costo adicional del envío.`; }
+        const url = `https://wa.me/${PHONE_NUMBER}?text=${encodeURIComponent(message)}`;
+        window.open(url, '_blank');
+    }
+
+    document.getElementById('cartModal').addEventListener('click', function(e) { if (e.target === this) closeCart(); });
+
+    // --- HORARIO ---
+    function checkBusinessHours() {
+        const now = new Date();
+        const currentHour = now.getHours(); 
+        const badge = document.getElementById('statusBadge');
+        if (currentHour >= 16) {
+            badge.innerHTML = '<span class="open-dot"></span> <i class="far fa-clock"></i> 4:00 PM - 12:00 AM';
+            badge.classList.remove('badge-closed');
+        } else {
+            badge.innerHTML = '<span class="closed-dot"></span> <i class="fas fa-store-slash"></i> CERRADO (Abre 4:00 PM)';
+            badge.classList.add('badge-closed');
+        }
+    }
+    checkBusinessHours();
+
+</script>
+</body>
+</html>
